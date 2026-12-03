@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Middleware\EnsureIdempotency;
+use App\Http\Middleware\EnsureWhatsappGatewayKey;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,13 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/whatsapp/ack',
         ]);
 
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
-            'idempotency' => App\Http\Middleware\EnsureIdempotency::class,
-            'whatsapp.gateway' => App\Http\Middleware\EnsureWhatsappGatewayKey::class,
+            'idempotency' => EnsureIdempotency::class,
+            'whatsapp.gateway' => EnsureWhatsappGatewayKey::class,
             // Task API tokens are scoped by ability, so the checks have to be
             // reachable as route middleware.
-            'abilities' => Laravel\Sanctum\Http\Middleware\CheckAbilities::class,
-            'ability' => Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
         ]);
 
         // The admin area lives on the panel subdomain behind its own guard, so
