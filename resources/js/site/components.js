@@ -86,6 +86,68 @@ export default function registerSiteComponents(Alpine) {
     // Appears after a few seconds, then keeps opening its label for a moment
     // to catch the eye. One timer is ever pending, so leaving the page (or
     // wire:navigate swapping it) stops the loop instead of stacking another.
+    // The visitor assistant. A question is sent in two steps so it shows on
+    // screen at once: send() records it, reply() then waits on the answer.
+    Alpine.data('siteChat', () => ({
+        open: false,
+        callback: false,
+        busy: false,
+
+        toggle() {
+            this.open = !this.open;
+
+            if (this.open) {
+                this.$nextTick(() => {
+                    this.scrollDown();
+                    this.$root.querySelector('textarea')?.focus();
+                });
+            }
+        },
+
+        close() {
+            this.open = false;
+        },
+
+        showCallback() {
+            this.callback = true;
+            this.$nextTick(() => this.scrollDown());
+        },
+
+        async submit() {
+            if (this.busy) {
+                return;
+            }
+
+            this.busy = true;
+
+            try {
+                await this.$wire.send();
+                await this.$wire.reply();
+            } finally {
+                this.busy = false;
+            }
+        },
+
+        submitOnEnter(event) {
+            if (event.shiftKey || event.isComposing) {
+                return;
+            }
+
+            event.preventDefault();
+            this.submit();
+        },
+
+        scrollDown() {
+            this.$nextTick(() => {
+                const log = this.$refs.log;
+
+                if (log) {
+                    log.scrollTop = log.scrollHeight;
+                }
+            });
+        },
+    }));
+
     Alpine.data('whatsappBubble', () => ({
         visible: false,
         open: false,

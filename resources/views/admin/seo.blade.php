@@ -136,6 +136,13 @@
                             class="text-xs font-bold text-primary-500 hover:underline">فتح الصفحة ↗</a>
                     </div>
 
+                    @include('admin.partials.ai-draft-box', [
+                        'title' => 'اقترح العنوان والوصف بالمساعد الذكي',
+                        'hint' => 'يكتب المساعد عنوانًا ووصفًا لنتائج البحث ضمن الحدود المناسبة لجوجل، ولا يُحفظ شيء حتى تضغط حفظ.',
+                        'action' => 'draftSeo()',
+                        'button' => 'اقترح',
+                    ])
+
                     {{-- العنوان --}}
                     <div>
                         <div class="flex items-center justify-between">

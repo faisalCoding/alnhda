@@ -1,5 +1,6 @@
 import { CTA_LABEL_LIMIT, composeValue, linkOptions, parseCtaValue, targetName } from '../links';
 import { isTemp } from '../ids';
+import { aiDraftsEnabled, requestDraft } from '../ai';
 
 export default function articlesPage() {
     return {
@@ -8,6 +9,7 @@ export default function articlesPage() {
         form: { title: '', content: '', cta_label: '', cta_target: '' },
         errors: {},
         search: '',
+        ai: { enabled: aiDraftsEnabled(), brief: '', busy: false, error: '' },
 
         init() {
             this.refresh();
@@ -48,12 +50,14 @@ export default function articlesPage() {
             this.editingId = null;
             this.errors = {};
             this.form = { title: '', content: '', cta_label: '', cta_target: '' };
+            this.ai = { ...this.ai, brief: '', error: '' };
         },
 
         openEdit(record) {
             this.panel = true;
             this.editingId = record.id;
             this.errors = {};
+            this.ai = { ...this.ai, brief: '', error: '' };
             this.form = {
                 title: record.title ?? '',
                 content: record.content ?? '',
@@ -118,6 +122,38 @@ export default function articlesPage() {
         remove(record) {
             if (confirm(`هل أنت متأكد من حذف المقال «${record.title}»؟`)) {
                 this.$store.data.deleteRecord('articles', record.id);
+            }
+        },
+
+        /**
+         * Fill the form with a draft from the writing assistant. The draft
+         * replaces the body, so an article with text asks first.
+         */
+        async draftWithAi() {
+            const brief = (this.ai.brief || this.form.title || '').trim();
+
+            if (!brief) {
+                this.ai.error = 'اكتب موضوع المقال أولًا.';
+
+                return;
+            }
+
+            if ((this.form.content ?? '').trim() && !confirm('ستُستبدل المسودة الجديدة بمحتوى المقال الحالي. هل تريد المتابعة؟')) {
+                return;
+            }
+
+            this.ai.busy = true;
+            this.ai.error = '';
+
+            try {
+                const draft = await requestDraft('article', brief, this.form.content ?? '');
+
+                this.form.title = this.form.title?.trim() ? this.form.title : draft.title ?? '';
+                this.form.content = draft.content ?? this.form.content;
+            } catch (error) {
+                this.ai.error = error.message;
+            } finally {
+                this.ai.busy = false;
             }
         },
 

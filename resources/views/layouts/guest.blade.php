@@ -277,6 +277,9 @@
     </div>
 
     @include('partials.whatsapp')
+    @if (\App\Livewire\SiteChat::available())
+        @livewire('site-chat')
+    @endif
     @include('partials.footer')
     @include('partials.cookie-consent')
     @vite('resources/js/app.js')

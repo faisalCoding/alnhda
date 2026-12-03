@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\Api\AccountCategoryController;
 use App\Http\Controllers\Admin\Api\AccountController;
 use App\Http\Controllers\Admin\Api\AccountTaskController;
 use App\Http\Controllers\Admin\Api\AdvertisingLicenceController;
+use App\Http\Controllers\Admin\Api\AiDraftController;
 use App\Http\Controllers\Admin\Api\ArticleController;
 use App\Http\Controllers\Admin\Api\ArticleFileController;
 use App\Http\Controllers\Admin\Api\BacklinkController;
@@ -104,6 +105,11 @@ Route::prefix('api')->name('panel.api.')->group(function () {
         Route::delete('market-prices/units/{unit}/competitors/{manualMarketUnit}', [CompetitorController::class, 'destroy'])->name('market-prices.competitors.destroy');
         Route::get('visitors', [VisitorController::class, 'index'])->name('visitors.index');
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+
+        // Returns a draft for a form to show; nothing is saved, so a retry is harmless.
+        Route::post('ai/drafts', AiDraftController::class)
+            ->middleware('throttle:30,60')
+            ->name('ai.drafts.store');
 
         Route::get('seo', [SeoController::class, 'index'])->name('seo.index');
         Route::put('seo/defaults', [SeoController::class, 'updateDefaults'])->name('seo.defaults.update');

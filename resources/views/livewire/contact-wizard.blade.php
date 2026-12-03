@@ -155,6 +155,18 @@
                         @enderror
                     </div>
 
+                    <div>
+                        <label for="wizard-message" class="mb-2 block font-bold text-gray-700">
+                            رسالتك <span class="font-normal text-gray-400">(اختياري)</span>
+                        </label>
+                        <textarea id="wizard-message" wire:model="message" rows="3" maxlength="1000"
+                            placeholder="مثال: أبحث عن فيلا في حي الياقوت بميزانية حوالي مليوني ريال"
+                            class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-right outline-none transition-colors focus:border-[#498E49]"></textarea>
+                        @error('message')
+                            <p class="mt-1.5 text-sm font-medium text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     @error('role')
                         <p class="text-sm font-medium text-red-500">{{ $message }}</p>
                     @enderror

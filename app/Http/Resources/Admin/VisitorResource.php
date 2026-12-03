@@ -21,6 +21,12 @@ class VisitorResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'form_name' => $this->form_name,
+            'message' => $this->message,
+            'ai_category' => $this->ai_category?->value,
+            'ai_category_label' => $this->ai_category?->label(),
+            'ai_priority' => $this->ai_priority?->value,
+            'ai_priority_label' => $this->ai_priority?->label(),
+            'ai_summary' => $this->ai_summary,
             'created_at' => $this->created_at?->toISOString(),
         ];
     }

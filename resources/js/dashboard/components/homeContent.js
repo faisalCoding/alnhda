@@ -1,5 +1,6 @@
 import { ApiError, request } from '../api';
 import { uuid } from '../ids';
+import { aiDraftsEnabled, requestDraft } from '../ai';
 
 const blankQuestion = () => ({ id: null, question: '', answer: '' });
 
@@ -28,6 +29,7 @@ export default function homeContentPage() {
         faqDefaults: [],
         form: blankQuestion(),
         formErrors: {},
+        ai: { enabled: aiDraftsEnabled(), busy: false, error: '' },
         showForm: false,
 
         async init() {
@@ -158,13 +160,42 @@ export default function homeContentPage() {
             return this.faq.length === 0;
         },
 
+        /**
+         * Suggest an answer to the question in the form, from what the site
+         * already says. The admin edits and saves it like any answer.
+         */
+        async draftAnswer() {
+            const question = (this.form.question ?? '').trim();
+
+            if (!question) {
+                this.ai.error = 'اكتب السؤال أولًا.';
+
+                return;
+            }
+
+            this.ai.busy = true;
+            this.ai.error = '';
+
+            try {
+                const draft = await requestDraft('faq_answer', question, this.form.answer ?? '');
+
+                this.form.answer = draft.answer ?? this.form.answer;
+            } catch (error) {
+                this.ai.error = error.message;
+            } finally {
+                this.ai.busy = false;
+            }
+        },
+
         openCreate() {
+            this.ai.error = '';
             this.form = blankQuestion();
             this.formErrors = {};
             this.showForm = true;
         },
 
         openEdit(entry) {
+            this.ai.error = '';
             this.form = { ...entry };
             this.formErrors = {};
             this.showForm = true;

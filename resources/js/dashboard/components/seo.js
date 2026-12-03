@@ -1,4 +1,5 @@
 import { request } from '../api';
+import { aiDraftsEnabled, requestDraft } from '../ai';
 
 /** جوجل يقصّ ما بعد هذين الحدّين تقريباً، فالعدّاد يحذّر قبل الوصول إليهما. */
 const TITLE_LIMIT = 60;
@@ -45,6 +46,8 @@ export default function seoPage() {
         // ما يجري تحريره الآن: الافتراضات، أو صفحة ثابتة، أو سجلّ بعينه.
         target: null,
         form: emptyForm(),
+
+        ai: { enabled: aiDraftsEnabled(), busy: false, error: '' },
 
         titleLimit: TITLE_LIMIT,
         descriptionLimit: DESCRIPTION_LIMIT,
@@ -119,7 +122,38 @@ export default function seoPage() {
             this.resetFeedback();
         },
 
+        /**
+         * Suggest a search title and description for the page being edited,
+         * from its name and the text the site would otherwise fall back to.
+         */
+        async draftSeo() {
+            if (!this.target) {
+                return;
+            }
+
+            const brief = [this.target.label, this.target.url].filter(Boolean).join(' — ');
+            const context = [
+                this.form.title || this.target.auto?.title,
+                this.form.description || this.target.auto?.description,
+            ].filter(Boolean).join('\n');
+
+            this.ai.busy = true;
+            this.ai.error = '';
+
+            try {
+                const draft = await requestDraft('seo', brief, context);
+
+                this.form.title = draft.title || this.form.title;
+                this.form.description = draft.description || this.form.description;
+            } catch (error) {
+                this.ai.error = error.message;
+            } finally {
+                this.ai.busy = false;
+            }
+        },
+
         resetFeedback() {
+            this.ai.error = '';
             this.formErrors = {};
             this.saved = false;
             this.error = '';
