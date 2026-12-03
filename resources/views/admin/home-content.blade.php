@@ -277,6 +277,13 @@
                         <p class="{{ $hint }}">اكتبه بالصيغة التي يسأل بها العميل فعلًا، لا بصيغة رسمية.</p>
                     </div>
 
+                    @include('admin.partials.ai-draft-box', [
+                        'title' => 'اقترح جوابًا بالمساعد الذكي',
+                        'hint' => 'يكتب المساعد جوابًا للسؤال أعلاه من محتوى الموقع، أو يحسّن الجواب الموجود.',
+                        'action' => 'draftAnswer()',
+                        'button' => 'اقترح الجواب',
+                    ])
+
                     <div>
                         <label class="{{ $label }}">الجواب</label>
                         <textarea x-model="form.answer" rows="6" class="{{ $input }} leading-relaxed"

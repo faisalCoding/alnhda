@@ -5,7 +5,7 @@ use App\Models\Article;
 use App\Models\CollectionPage;
 use App\Models\Project;
 use App\Models\Properties;
-use App\Services\HomeFacts;
+use App\Services\SiteKnowledge;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -84,15 +84,8 @@ Route::domain(config('app.domain'))->middleware(ContentSecurityPolicy::class)->g
         ])->header('Content-Type', 'text/xml');
     })->name('sitemap');
 
-    Route::get('/llms.txt', function () {
-        return response()
-            ->view('llms', [
-                'projects' => Project::ordered()->indexable()->get(),
-                'properties' => Properties::indexable()->get(),
-                'articles' => Article::indexable()->latest()->get(),
-                'collections' => CollectionPage::indexable()->latest()->get(),
-                'facts' => app(HomeFacts::class),
-            ])
+    Route::get('/llms.txt', function (SiteKnowledge $knowledge) {
+        return response($knowledge->text())
             ->header('Content-Type', 'text/plain; charset=utf-8');
     })->name('llms');
 

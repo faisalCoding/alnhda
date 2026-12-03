@@ -35,4 +35,5 @@ export const VISITOR_FORM_LABELS = {
     hero_marketer: 'الواجهة — مسوّق عقاري',
     hero_partnership: 'الواجهة — فرصة شراكة',
     newsletter: 'النشرة البريدية',
+    assistant_chat: 'المساعد الذكي — طلب اتصال',
 };

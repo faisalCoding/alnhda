@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Jobs\TriageVisitorRequest;
 use App\Models\Visitor;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Livewire\Component;
 
 /**
@@ -29,6 +31,8 @@ class ContactWizard extends Component
     public string $phone = '';
 
     public string $email = '';
+
+    public string $message = '';
 
     /**
      * Who the visitor says they are, and what each answer means for what is
@@ -65,7 +69,7 @@ class ContactWizard extends Component
     ];
 
     /**
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     protected function rules(): array
     {
@@ -79,6 +83,7 @@ class ContactWizard extends Component
             // number loses the enquiry the whole flow exists to collect.
             'phone' => ['required', 'string', 'regex:/^[\d\s+\-()]{9,20}$/'],
             'email' => 'nullable|email|max:120',
+            'message' => 'nullable|string|max:1000',
         ];
     }
 
@@ -97,6 +102,7 @@ class ContactWizard extends Component
             'phone.required' => 'رقم الجوال مطلوب.',
             'phone.regex' => 'تحقق من رقم الجوال — يقبل الأرقام والمسافات وعلامة + فقط.',
             'email.email' => 'البريد الإلكتروني غير صحيح.',
+            'message.max' => 'الرسالة طويلة جدًا — اختصرها في ١٠٠٠ حرف.',
         ];
     }
 
@@ -120,15 +126,20 @@ class ContactWizard extends Component
     {
         $this->validate();
 
-        Visitor::create([
+        $visitor = Visitor::create([
             'first_name' => trim($this->first_name),
             'last_name' => trim($this->last_name),
             'phone' => trim($this->phone),
             'email' => $this->email === '' ? null : trim($this->email),
             'form_name' => $this->formName(),
+            'message' => trim($this->message) === '' ? null : trim($this->message),
         ]);
 
-        $this->reset(['role', 'unitType', 'first_name', 'last_name', 'phone', 'email']);
+        if ($visitor->needsTriage()) {
+            TriageVisitorRequest::dispatchAfterResponse($visitor->id);
+        }
+
+        $this->reset(['role', 'unitType', 'first_name', 'last_name', 'phone', 'email', 'message']);
 
         $this->dispatch('contact-wizard-saved');
     }

@@ -34,13 +34,14 @@
                 </header>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[640px] text-right text-sm">
+                    <table class="w-full min-w-[900px] text-right text-sm">
                         <thead>
                             <tr class="border-b border-zinc-100 text-xs text-zinc-400 dark:border-zinc-800">
                                 <th class="px-5 py-3 font-bold">التاريخ</th>
                                 <th class="px-5 py-3 font-bold">الاسم</th>
                                 <th class="px-5 py-3 font-bold">الجوال</th>
                                 <th class="px-5 py-3 font-bold">البريد الإلكتروني</th>
+                                <th class="px-5 py-3 font-bold">الطلب</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -59,6 +60,21 @@
                                         <a :href="'mailto:' + visitor.email" dir="ltr"
                                             class="text-zinc-600 hover:underline dark:text-zinc-300"
                                             x-text="visitor.email ?? '—'"></a>
+                                    </td>
+                                    <td class="max-w-md px-5 py-3 align-top">
+                                        <div x-show="visitor.ai_category" class="mb-1 flex flex-wrap items-center gap-1.5">
+                                            <span class="rounded-full px-2 py-0.5 text-[11px] font-bold"
+                                                :class="priorityClass(visitor.ai_priority)" x-text="visitor.ai_priority_label"></span>
+                                            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                                                x-text="visitor.ai_category_label"></span>
+                                        </div>
+                                        <p x-show="visitor.ai_summary" class="text-xs leading-relaxed text-zinc-700 dark:text-zinc-200"
+                                            x-text="visitor.ai_summary"></p>
+                                        <details x-show="visitor.message" class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                            <summary class="cursor-pointer font-bold text-primary-600 dark:text-primary-300">نص الرسالة</summary>
+                                            <p class="mt-1 whitespace-pre-line leading-relaxed" x-text="visitor.message"></p>
+                                        </details>
+                                        <span x-show="!visitor.message && !visitor.ai_summary" class="text-xs text-zinc-400">—</span>
                                     </td>
                                 </tr>
                             </template>

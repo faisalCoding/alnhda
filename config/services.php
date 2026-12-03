@@ -37,6 +37,15 @@ return [
     ],
 
     /**
+     * The sales line visitors are sent to on WhatsApp. The assistants hand a
+     * visitor over to it when a question needs a person.
+     */
+    'whatsapp_public' => [
+        'number' => '966564364261',
+        'display' => '056 436 4261',
+    ],
+
+    /**
      * The open data portal answers only from inside the Kingdom, and the
      * server is not there. So the portal's catalogue is read on a computer
      * that is, and sent on to the live panel with a token the panel issued.

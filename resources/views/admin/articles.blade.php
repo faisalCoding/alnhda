@@ -91,6 +91,13 @@
                 </header>
 
                 <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+                    @include('admin.partials.ai-draft-box', [
+                        'title' => 'اكتب مسودة بالمساعد الذكي',
+                        'hint' => 'اكتب الموضوع وما تريد التركيز عليه، ويكتب المساعد العنوان والمحتوى لتراجعه قبل الحفظ.',
+                        'placeholder' => 'مثال: خطوات شراء فيلا في جدة بالتمويل العقاري للمرة الأولى',
+                        'action' => 'draftWithAi()',
+                    ])
+
                     <div>
                         <label class="{{ $label }}">عنوان المقال</label>
                         <input type="text" x-model="form.title" class="{{ $input }}" placeholder="عنوان جذاب للمقال…">
