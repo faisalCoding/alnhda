@@ -151,6 +151,8 @@
                     <a href="{{ route('privacy-policy') }}" class="hover:text-[#498E49] transition-colors">سياسة
                         الخصوصية</a>
                     <a href="{{ route('terms-of-use') }}" class="hover:text-[#498E49] transition-colors">شروط الاستخدام</a>
+                    <button type="button" data-cookie-settings
+                        class="cursor-pointer hover:text-[#498E49] transition-colors">إعدادات الكوكيز</button>
                 </div>
                 <p class="text-zinc-500 text-sm">
                     جميع الحقوق محفوظة للنهضة العقارية © {{ date('Y') }}

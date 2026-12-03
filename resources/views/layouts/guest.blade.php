@@ -180,24 +180,79 @@
         }, true);
     </script>
 
-    <!-- Google Tag Manager -->
+    {{-- Tag Manager, and the Analytics and Ads tags it carries, load only once
+         the visitor has accepted them in the cookie banner: until then the
+         page sets no tracking cookie and sends nothing to Google. The choice
+         is kept in a first-party cookie of its own. --}}
     <script nonce="{{ Vite::cspNonce() }}">
-        (function(w, d, s, l, i) {
-            w[l] = w[l] || [];
-            w[l].push({
-                'gtm.start': new Date().getTime(),
-                event: 'gtm.js'
-            });
-            var f = d.getElementsByTagName(s)[0],
-                j = d.createElement(s),
-                dl = l != 'dataLayer' ? '&l=' + l : '';
-            j.async = true;
-            j.src =
-                'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-            f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-5KBXGPRJ');
+        (function (w, d) {
+            var cookieName = 'cookie_consent';
+            var maxAge = 60 * 60 * 24 * 365;
+
+            function choice() {
+                var match = d.cookie.match(/(?:^|;\s*)cookie_consent=(granted|denied)/);
+
+                return match ? match[1] : null;
+            }
+
+            function remember(value) {
+                d.cookie = cookieName + '=' + value + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax'
+                    + (location.protocol === 'https:' ? '; Secure' : '');
+            }
+
+            function loadTagManager() {
+                if (w.__tagManagerLoaded) {
+                    return;
+                }
+
+                w.__tagManagerLoaded = true;
+                w.dataLayer = w.dataLayer || [];
+                w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+                var first = d.getElementsByTagName('script')[0];
+                var script = d.createElement('script');
+                script.async = true;
+                script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5KBXGPRJ';
+                first.parentNode.insertBefore(script, first);
+            }
+
+            function forgetTrackingCookies() {
+                var host = location.hostname.replace(/^www\./, '');
+
+                d.cookie.split(';').forEach(function (pair) {
+                    var name = pair.split('=')[0].trim();
+
+                    if (/^(_ga|_gid|_gat|_gcl)/.test(name)) {
+                        ['', '; Domain=' + host, '; Domain=.' + host].forEach(function (domain) {
+                            d.cookie = name + '=; Max-Age=0; Path=/' + domain;
+                        });
+                    }
+                });
+            }
+
+            w.siteConsent = {
+                choice: choice,
+                accept: function () {
+                    remember('granted');
+                    loadTagManager();
+                },
+                reject: function () {
+                    var hadAccepted = choice() === 'granted';
+
+                    remember('denied');
+                    forgetTrackingCookies();
+
+                    if (hadAccepted) {
+                        location.reload();
+                    }
+                },
+            };
+
+            if (choice() === 'granted') {
+                loadTagManager();
+            }
+        })(window, document);
     </script>
-    <!-- End Google Tag Manager -->
 
     {{-- Structured Data (JSON-LD) --}}
     @include('partials.structured-data')
@@ -207,10 +262,6 @@
 <body
     class="transition_to_up dark:bg-[#0a0a0a] text-[#1b1b18] flex justify-stretch  min-h-screen flex-col w-screen duration-20 ">
 
-    <!-- Google Tag Manager (noscript)-->
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5KBXGPRJ" height="0" width="0"
-            style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
 
     @section('header')
         <header x-data="stickyHeader" x-on:scroll.window="onScroll()"
@@ -227,6 +278,7 @@
 
     @include('partials.whatsapp')
     @include('partials.footer')
+    @include('partials.cookie-consent')
     @vite('resources/js/app.js')
 
 </body>
