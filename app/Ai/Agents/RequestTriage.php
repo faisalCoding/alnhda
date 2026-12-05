@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\UsesSiteModel;
 use App\Enums\RequestCategory;
 use App\Enums\RequestPriority;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -26,7 +27,7 @@ use Stringable;
 #[Timeout(60)]
 class RequestTriage implements Agent, HasProviderOptions, HasStructuredOutput
 {
-    use Promptable;
+    use Promptable, UsesSiteModel;
 
     public function instructions(): Stringable|string
     {
@@ -64,9 +65,6 @@ class RequestTriage implements Agent, HasProviderOptions, HasStructuredOutput
      */
     public function providerOptions(Lab|string $provider): array
     {
-        return [
-            'output_config' => ['effort' => 'low'],
-            'fallbacks' => 'default',
-        ];
+        return $this->effortOptions($provider, 'low');
     }
 }

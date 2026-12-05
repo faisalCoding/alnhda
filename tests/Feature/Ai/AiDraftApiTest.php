@@ -10,7 +10,7 @@ use Laravel\Ai\Prompts\AgentPrompt;
 beforeEach(function () {
     $this->withoutVite();
     $this->admin = Admin::factory()->create();
-    config(['ai.providers.anthropic.key' => 'test-key']);
+    config(['ai.providers.gemini.key' => 'test-key']);
 
     FaqEntry::factory()->create([
         'question' => 'أين تقع مشاريعكم؟',
@@ -92,7 +92,7 @@ it('validates the request', function (array $payload, string $field) {
 ]);
 
 it('says so when the assistant is not set up', function () {
-    config(['ai.providers.anthropic.key' => null]);
+    config(['ai.providers.gemini.key' => null]);
     ContentDrafter::fake()->preventStrayPrompts();
 
     $this->actingAs($this->admin, 'admin')
@@ -115,7 +115,7 @@ it('tells the panel whether to show the draft buttons', function () {
         ->assertOk()
         ->assertSee('<meta name="ai-drafts" content="on">', false);
 
-    config(['ai.providers.anthropic.key' => null]);
+    config(['ai.providers.gemini.key' => null]);
 
     $this->actingAs($this->admin, 'admin')
         ->get(panelUrl('/articles-dashboard'))

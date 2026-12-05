@@ -12,7 +12,7 @@ use Laravel\Ai\Prompts\AgentPrompt;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    config(['ai.providers.anthropic.key' => 'test-key']);
+    config(['ai.providers.gemini.key' => 'test-key']);
 });
 
 it('labels a request with its category, urgency and a summary', function () {
@@ -81,7 +81,7 @@ it('stays off without a key or when switched off', function (array $config) {
 
     expect($visitor->refresh()->triaged_at)->toBeNull();
 })->with([
-    'no key' => [['ai.providers.anthropic.key' => null]],
+    'no key' => [['ai.providers.gemini.key' => null]],
     'switched off' => [['ai.assistants.triage.enabled' => false]],
 ]);
 

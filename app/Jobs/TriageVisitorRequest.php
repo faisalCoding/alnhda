@@ -6,6 +6,7 @@ use App\Ai\Agents\RequestTriage;
 use App\Enums\RequestCategory;
 use App\Enums\RequestPriority;
 use App\Models\Visitor;
+use App\Services\AiAssistants;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -60,6 +61,6 @@ class TriageVisitorRequest implements ShouldQueue
 
     public static function enabled(): bool
     {
-        return config('ai.assistants.triage.enabled') && filled(config('ai.providers.anthropic.key'));
+        return app(AiAssistants::class)->enabled('triage');
     }
 }

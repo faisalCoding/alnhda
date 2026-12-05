@@ -1,5 +1,6 @@
 import accountsPage from './accounts';
 import advertisingLicencesPage from './advertisingLicences';
+import aiSettingsPage from './aiSettings';
 import articlesPage from './articles';
 import backlinksPage from './backlinks';
 import collectionsPage from './collections';
@@ -31,6 +32,7 @@ export default function registerComponents(Alpine) {
     Alpine.data('accountsPage', accountsPage);
     Alpine.data('advertisingLicencesPage', advertisingLicencesPage);
     Alpine.data('seoPage', seoPage);
+    Alpine.data('aiSettingsPage', aiSettingsPage);
     Alpine.data('subscriptionsPage', subscriptionsPage);
     Alpine.data('usefulLinksPage', usefulLinksPage);
     Alpine.data('backlinksPage', backlinksPage);
