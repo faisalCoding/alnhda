@@ -13,7 +13,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     $this->withoutVite();
-    config(['ai.providers.anthropic.key' => 'test-key']);
+    config(['ai.providers.gemini.key' => 'test-key']);
 
     // Stored answers keep the knowledge page off the derived ones, which
     // need PHP 8.5's list formatter.
@@ -30,7 +30,7 @@ it('shows the assistant on public pages when a key is set', function () {
 });
 
 it('hides the assistant when there is no key', function () {
-    config(['ai.providers.anthropic.key' => null]);
+    config(['ai.providers.gemini.key' => null]);
 
     $this->get(route('about-us'))
         ->assertOk()

@@ -26,6 +26,11 @@ class AppSettings extends Model
         'home_guarantees',
         'hero_image_path',
         'hidden_home_sections',
+        'ai_provider',
+        'ai_model',
+        'ai_visitor_chat_enabled',
+        'ai_drafts_enabled',
+        'ai_triage_enabled',
     ];
 
     /**
@@ -37,6 +42,9 @@ class AppSettings extends Model
             'weekly_reports_enabled' => 'boolean',
             'home_guarantees' => 'array',
             'hidden_home_sections' => 'array',
+            'ai_visitor_chat_enabled' => 'boolean',
+            'ai_drafts_enabled' => 'boolean',
+            'ai_triage_enabled' => 'boolean',
         ];
     }
 

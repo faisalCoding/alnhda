@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Ai\Agents\SiteAssistant;
 use App\Jobs\TriageVisitorRequest;
 use App\Models\Visitor;
+use App\Services\AiAssistants;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -56,7 +57,7 @@ class SiteChat extends Component
 
     public static function available(): bool
     {
-        return config('ai.assistants.visitor_chat.enabled') && filled(config('ai.providers.anthropic.key'));
+        return app(AiAssistants::class)->enabled('visitor_chat');
     }
 
     public function send(): void

@@ -7,30 +7,47 @@ return [
     | Default AI Provider
     |--------------------------------------------------------------------------
     |
-    | The site speaks to Claude only. The package's other defaults (images,
-    | audio, embeddings…) are left as the package ships them: nothing here
-    | uses those features.
+    | Google Gemini unless the server's .env says otherwise. The panel's
+    | "AI assistant" screen can switch provider and model without a deploy;
+    | what it saves wins over this value. The package's other defaults
+    | (images, audio, embeddings…) are left as the package ships them:
+    | nothing here uses those features.
     |
     */
 
-    'default' => 'anthropic',
+    'default' => env('AI_PROVIDER', 'gemini'),
 
     /*
     |--------------------------------------------------------------------------
     | AI Providers
     |--------------------------------------------------------------------------
     |
-    | One key, kept in the server's .env and nowhere else. Without it every
-    | assistant on the site switches itself off rather than failing loudly:
-    | the chat bubble is not drawn, the panel's draft buttons are hidden and
-    | incoming requests are saved without a summary.
+    | Keys live in the server's .env and nowhere else — never in the database.
+    | Without a key for the chosen provider every assistant on the site
+    | switches itself off rather than failing loudly: the chat bubble is not
+    | drawn, the panel's draft buttons are hidden and incoming requests are
+    | saved without a summary.
     |
-    | "server-side-fallback" lets the API retry a request on another Claude
-    | model when the first declines it, instead of returning nothing.
+    | Gemini's free tier (a key from Google AI Studio) may let Google use
+    | prompts to improve its products; the paid tier does not.
+    |
+    | "server-side-fallback" lets the Claude API retry a request on another
+    | Claude model when the first declines it, instead of returning nothing.
     |
     */
 
     'providers' => [
+        'gemini' => [
+            'driver' => 'gemini',
+            'key' => env('GEMINI_API_KEY'),
+            'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
+            'models' => [
+                'text' => [
+                    'default' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+                ],
+            ],
+        ],
+
         'anthropic' => [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),

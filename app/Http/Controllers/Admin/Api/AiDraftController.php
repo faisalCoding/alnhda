@@ -6,6 +6,7 @@ use App\Ai\Agents\ContentDrafter;
 use App\Enums\DraftKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAiDraftRequest;
+use App\Services\AiAssistants;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -37,7 +38,7 @@ class AiDraftController extends Controller
 
     public static function available(): bool
     {
-        return config('ai.assistants.drafts.enabled') && filled(config('ai.providers.anthropic.key'));
+        return app(AiAssistants::class)->enabled('drafts');
     }
 
     private function prompt(DraftKind $kind, string $brief, ?string $context): string
