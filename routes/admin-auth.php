@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\Api\AccountController;
 use App\Http\Controllers\Admin\Api\AccountTaskController;
 use App\Http\Controllers\Admin\Api\AdvertisingLicenceController;
 use App\Http\Controllers\Admin\Api\AiDraftController;
+use App\Http\Controllers\Admin\Api\AiSettingsController;
 use App\Http\Controllers\Admin\Api\ArticleController;
 use App\Http\Controllers\Admin\Api\ArticleFileController;
 use App\Http\Controllers\Admin\Api\BacklinkController;
@@ -70,6 +71,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::view('weekly-tasks', 'admin.weekly-tasks')->name('weekly-tasks');
     Route::view('advertising-licences', 'admin.advertising-licences')->name('advertising-licences');
     Route::view('seo', 'admin.seo')->name('seo');
+    Route::view('ai-settings', 'admin.ai-settings')->name('ai-settings');
 });
 
 Route::prefix('api')->name('panel.api.')->group(function () {
@@ -110,6 +112,12 @@ Route::prefix('api')->name('panel.api.')->group(function () {
         Route::post('ai/drafts', AiDraftController::class)
             ->middleware('throttle:30,60')
             ->name('ai.drafts.store');
+
+        Route::get('ai/settings', [AiSettingsController::class, 'show'])->name('ai.settings.show');
+        Route::put('ai/settings', [AiSettingsController::class, 'update'])->name('ai.settings.update');
+        Route::post('ai/settings/test', [AiSettingsController::class, 'test'])
+            ->middleware('throttle:10,1')
+            ->name('ai.settings.test');
 
         Route::get('seo', [SeoController::class, 'index'])->name('seo.index');
         Route::put('seo/defaults', [SeoController::class, 'updateDefaults'])->name('seo.defaults.update');

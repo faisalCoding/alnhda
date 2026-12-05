@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\UsesSiteModel;
 use App\Enums\DraftKind;
 use App\Services\SiteKnowledge;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -24,7 +25,7 @@ use Stringable;
 #[Timeout(120)]
 class ContentDrafter implements Agent, HasProviderOptions, HasStructuredOutput
 {
-    use Promptable;
+    use Promptable, UsesSiteModel;
 
     public const SEO_TITLE_LIMIT = 60;
 
@@ -102,9 +103,6 @@ class ContentDrafter implements Agent, HasProviderOptions, HasStructuredOutput
      */
     public function providerOptions(Lab|string $provider): array
     {
-        return [
-            'output_config' => ['effort' => $this->kind === DraftKind::Article ? 'medium' : 'low'],
-            'fallbacks' => 'default',
-        ];
+        return $this->effortOptions($provider, $this->kind === DraftKind::Article ? 'medium' : 'low');
     }
 }

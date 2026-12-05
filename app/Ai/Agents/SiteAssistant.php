@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\UsesSiteModel;
 use App\Services\SiteKnowledge;
 use Laravel\Ai\Attributes\CacheInstructions;
 use Laravel\Ai\Attributes\MaxTokens;
@@ -30,7 +31,7 @@ use Stringable;
 #[CacheInstructions]
 class SiteAssistant implements Agent, Conversational, HasProviderOptions
 {
-    use Promptable;
+    use Promptable, UsesSiteModel;
 
     /**
      * @param  list<array{role: 'user'|'assistant', content: string}>  $history
@@ -81,9 +82,6 @@ class SiteAssistant implements Agent, Conversational, HasProviderOptions
      */
     public function providerOptions(Lab|string $provider): array
     {
-        return [
-            'output_config' => ['effort' => 'low'],
-            'fallbacks' => 'default',
-        ];
+        return $this->effortOptions($provider, 'low');
     }
 }
