@@ -102,7 +102,7 @@ class SiteChat extends Component
         $question = $this->turns[array_key_last($this->turns)]['content'];
 
         try {
-            $response = SiteAssistant::make(history: $history)->prompt($question);
+            $response = SiteAssistant::make(history: $history)->promptWithFallback($question);
             $answer = trim($response->text);
 
             if ($response->steps->last()?->finishReason === FinishReason::ContentFilter || $answer === '') {

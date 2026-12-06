@@ -26,7 +26,7 @@ class AiDraftController extends Controller
         $kind = $request->kind();
 
         try {
-            $draft = ContentDrafter::make(kind: $kind)->prompt($this->prompt($kind, $request->validated('brief'), $request->validated('context')));
+            $draft = ContentDrafter::make(kind: $kind)->promptWithFallback($this->prompt($kind, $request->validated('brief'), $request->validated('context')));
         } catch (Throwable $exception) {
             Log::warning('AI draft failed', ['kind' => $kind->value, 'error' => $exception->getMessage()]);
 

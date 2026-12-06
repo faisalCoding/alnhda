@@ -12,6 +12,7 @@ use App\Models\AppSettings;
 use App\Models\FaqEntry;
 use App\Services\AiAssistants;
 use Laravel\Ai\Enums\Lab;
+use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Livewire\Livewire;
 
@@ -238,4 +239,53 @@ it('still answers visitors through the chat on Gemini', function () {
         ->assertSet('turns.1', ['role' => 'assistant', 'content' => 'أهلًا بك']);
 
     SiteAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->provider()->name() === 'gemini');
+});
+
+it('asks the lighter model once when the chosen one is overloaded', function () {
+    FaqEntry::factory()->create(['question' => 'سؤال؟', 'answer' => 'جواب واضح ومكتمل يكفي وحده.']);
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.1-flash-lite']);
+
+    $calls = 0;
+
+    SiteAssistant::fake(function () use (&$calls): string {
+        if (++$calls === 1) {
+            throw new ProviderOverloadedException('AI provider [gemini] is overloaded.');
+        }
+
+        return 'أهلًا بك';
+    });
+
+    Livewire::test(SiteChat::class)
+        ->set('draft', 'مرحبا')
+        ->call('send')
+        ->call('reply')
+        ->assertSet('turns.1', ['role' => 'assistant', 'content' => 'أهلًا بك'])
+        ->assertSet('notice', '');
+
+    SiteAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gemini-3.8-flash');
+    SiteAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gemini-3.1-flash-lite');
+});
+
+it('does not retry errors a lighter model would not fix', function () {
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.1-flash-lite']);
+    $calls = 0;
+
+    SiteAssistant::fake([function () use (&$calls) {
+        $calls++;
+
+        throw new RuntimeException('bad request');
+    }]);
+
+    expect(fn () => SiteAssistant::make()->promptWithFallback('مرحبا'))->toThrow(RuntimeException::class)
+        ->and($calls)->toBe(1);
+});
+
+it('has no fallback when it would be the chosen model itself', function () {
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.8-flash']);
+
+    expect((new AiAssistants)->fallbackModel())->toBeNull();
+
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.1-flash-lite']);
+
+    expect((new AiAssistants)->fallbackModel())->toBe('gemini-3.1-flash-lite');
 });

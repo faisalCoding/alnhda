@@ -63,6 +63,18 @@ class AiAssistants
     }
 
     /**
+     * A lighter model of the same provider, tried once when the chosen one
+     * is overloaded or does not answer in time. Null when there is none, or
+     * when it is the chosen model itself.
+     */
+    public function fallbackModel(): ?string
+    {
+        $fallback = config('ai.providers.'.$this->provider().'.models.text.fallback');
+
+        return filled($fallback) && $fallback !== $this->model() ? (string) $fallback : null;
+    }
+
+    /**
      * The provider .env names, or Gemini if it names one the panel does not offer.
      */
     public function envProvider(): string

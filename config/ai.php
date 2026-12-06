@@ -44,6 +44,8 @@ return [
             'models' => [
                 'text' => [
                     'default' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+                    // Tried once when the default is overloaded or times out.
+                    'fallback' => env('GEMINI_FALLBACK_MODEL', 'gemini-3.1-flash-lite'),
                 ],
             ],
         ],

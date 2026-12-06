@@ -4,6 +4,8 @@ namespace App\Ai\Concerns;
 
 use App\Services\AiAssistants;
 use Laravel\Ai\Enums\Lab;
+use Laravel\Ai\Exceptions\FailoverableException;
+use Laravel\Ai\Responses\AgentResponse;
 
 /**
  * Sends an agent to the provider and model chosen in the panel's AI
@@ -19,6 +21,28 @@ trait UsesSiteModel
     public function model(): string
     {
         return app(AiAssistants::class)->model();
+    }
+
+    /**
+     * Prompts the chosen model, and when the provider is busy, out of quota
+     * or too slow, asks the provider's lighter fallback model once instead
+     * of leaving the visitor or the admin with nothing.
+     */
+    public function promptWithFallback(string $prompt): AgentResponse
+    {
+        try {
+            return $this->prompt($prompt);
+        } catch (FailoverableException $exception) {
+            $fallback = app(AiAssistants::class)->fallbackModel();
+
+            if ($fallback === null || $fallback === $this->model()) {
+                throw $exception;
+            }
+
+            report($exception);
+
+            return $this->prompt($prompt, model: $fallback);
+        }
     }
 
     /**
