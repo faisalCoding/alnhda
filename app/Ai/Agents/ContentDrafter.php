@@ -27,6 +27,11 @@ class ContentDrafter implements Agent, HasProviderOptions, HasStructuredOutput
 {
     use Promptable, UsesSiteModel;
 
+    /**
+     * Seconds a draft request may run: two attempts of up to the timeout below.
+     */
+    public const TIME_LIMIT = 260;
+
     public const SEO_TITLE_LIMIT = 60;
 
     public const SEO_DESCRIPTION_LIMIT = 155;

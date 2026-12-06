@@ -43,7 +43,7 @@ return [
             'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
             'models' => [
                 'text' => [
-                    'default' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+                    'default' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
                     // Tried once when the default is overloaded or times out.
                     'fallback' => env('GEMINI_FALLBACK_MODEL', 'gemini-3.1-flash-lite'),
                 ],

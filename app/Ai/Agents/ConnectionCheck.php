@@ -15,7 +15,7 @@ use Stringable;
  * a visitor finds out they do not.
  */
 #[MaxTokens(200)]
-#[Timeout(30)]
+#[Timeout(15)]
 class ConnectionCheck implements Agent
 {
     use Promptable, UsesSiteModel;
