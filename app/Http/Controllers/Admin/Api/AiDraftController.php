@@ -25,8 +25,12 @@ class AiDraftController extends Controller
 
         $kind = $request->kind();
 
+        // An article can take longer than PHP's default 30 seconds to write,
+        // and a fallback attempt may follow; let the request outlive both.
+        set_time_limit(ContentDrafter::TIME_LIMIT);
+
         try {
-            $draft = ContentDrafter::make(kind: $kind)->prompt($this->prompt($kind, $request->validated('brief'), $request->validated('context')));
+            $draft = ContentDrafter::make(kind: $kind)->promptWithFallback($this->prompt($kind, $request->validated('brief'), $request->validated('context')));
         } catch (Throwable $exception) {
             Log::warning('AI draft failed', ['kind' => $kind->value, 'error' => $exception->getMessage()]);
 

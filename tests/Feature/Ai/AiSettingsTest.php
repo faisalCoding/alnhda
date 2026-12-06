@@ -12,6 +12,7 @@ use App\Models\AppSettings;
 use App\Models\FaqEntry;
 use App\Services\AiAssistants;
 use Laravel\Ai\Enums\Lab;
+use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Livewire\Livewire;
 
@@ -22,7 +23,7 @@ beforeEach(function () {
     config([
         'ai.default' => 'gemini',
         'ai.providers.gemini.key' => 'gemini-test-key',
-        'ai.providers.gemini.models.text.default' => 'gemini-3.8-flash',
+        'ai.providers.gemini.models.text.default' => 'gemini-3.5-flash-lite',
         'ai.providers.anthropic.key' => null,
         'ai.assistants.visitor_chat.enabled' => true,
         'ai.assistants.drafts.enabled' => true,
@@ -35,7 +36,7 @@ it('uses Gemini by default', function () {
 
     expect(config('ai.default'))->toBe('gemini')
         ->and($assistants->provider())->toBe('gemini')
-        ->and($assistants->model())->toBe('gemini-3.8-flash')
+        ->and($assistants->model())->toBe('gemini-3.5-flash-lite')
         ->and($assistants->enabled('visitor_chat'))->toBeTrue();
 });
 
@@ -117,7 +118,7 @@ it('reports the current settings without revealing any key', function () {
         ->assertOk()
         ->assertJsonPath('data.provider', null)
         ->assertJsonPath('data.effective.provider', 'gemini')
-        ->assertJsonPath('data.effective.model', 'gemini-3.8-flash')
+        ->assertJsonPath('data.effective.model', 'gemini-3.5-flash-lite')
         ->assertJsonPath('data.effective.has_key', true)
         ->assertJsonPath('data.providers.0.name', 'gemini')
         ->assertJsonPath('data.providers.0.has_key', true)
@@ -160,7 +161,7 @@ it('goes back to the server settings when the fields are emptied', function () {
         ->putJson(panelUrl('/api/ai/settings'), ['provider' => null, 'model' => ''])
         ->assertOk()
         ->assertJsonPath('data.effective.provider', 'gemini')
-        ->assertJsonPath('data.effective.model', 'gemini-3.8-flash');
+        ->assertJsonPath('data.effective.model', 'gemini-3.5-flash-lite');
 });
 
 it('refuses settings it cannot use', function (array $payload, string $field) {
@@ -191,10 +192,10 @@ it('tests the connection with the saved settings', function () {
         ->postJson(panelUrl('/api/ai/settings/test'))
         ->assertOk()
         ->assertJsonPath('data.provider', 'gemini')
-        ->assertJsonPath('data.model', 'gemini-3.8-flash')
+        ->assertJsonPath('data.model', 'gemini-3.5-flash-lite')
         ->assertJsonPath('data.reply', 'تم');
 
-    ConnectionCheck::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gemini-3.8-flash');
+    ConnectionCheck::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gemini-3.5-flash-lite');
 });
 
 it('says when the connection test has no key to use', function () {
@@ -238,4 +239,53 @@ it('still answers visitors through the chat on Gemini', function () {
         ->assertSet('turns.1', ['role' => 'assistant', 'content' => 'أهلًا بك']);
 
     SiteAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->provider()->name() === 'gemini');
+});
+
+it('asks the lighter model once when the chosen one is overloaded', function () {
+    FaqEntry::factory()->create(['question' => 'سؤال؟', 'answer' => 'جواب واضح ومكتمل يكفي وحده.']);
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.1-flash-lite']);
+
+    $calls = 0;
+
+    SiteAssistant::fake(function () use (&$calls): string {
+        if (++$calls === 1) {
+            throw new ProviderOverloadedException('AI provider [gemini] is overloaded.');
+        }
+
+        return 'أهلًا بك';
+    });
+
+    Livewire::test(SiteChat::class)
+        ->set('draft', 'مرحبا')
+        ->call('send')
+        ->call('reply')
+        ->assertSet('turns.1', ['role' => 'assistant', 'content' => 'أهلًا بك'])
+        ->assertSet('notice', '');
+
+    SiteAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gemini-3.5-flash-lite');
+    SiteAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gemini-3.1-flash-lite');
+});
+
+it('does not retry errors a lighter model would not fix', function () {
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.1-flash-lite']);
+    $calls = 0;
+
+    SiteAssistant::fake([function () use (&$calls) {
+        $calls++;
+
+        throw new RuntimeException('bad request');
+    }]);
+
+    expect(fn () => SiteAssistant::make()->promptWithFallback('مرحبا'))->toThrow(RuntimeException::class)
+        ->and($calls)->toBe(1);
+});
+
+it('has no fallback when it would be the chosen model itself', function () {
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.5-flash-lite']);
+
+    expect((new AiAssistants)->fallbackModel())->toBeNull();
+
+    config(['ai.providers.gemini.models.text.fallback' => 'gemini-3.1-flash-lite']);
+
+    expect((new AiAssistants)->fallbackModel())->toBe('gemini-3.1-flash-lite');
 });

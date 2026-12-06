@@ -27,7 +27,7 @@ use Stringable;
  * is gone when they leave, unless they ask to be called back.
  */
 #[MaxTokens(1500)]
-#[Timeout(45)]
+#[Timeout(12)]
 #[CacheInstructions]
 class SiteAssistant implements Agent, Conversational, HasProviderOptions
 {

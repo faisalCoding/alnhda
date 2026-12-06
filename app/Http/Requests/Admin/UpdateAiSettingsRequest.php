@@ -39,7 +39,7 @@ class UpdateAiSettingsRequest extends FormRequest
         return [
             'provider.in' => 'اختر مزوّدًا من القائمة.',
             'model.max' => 'اسم الموديل طويل أكثر من اللازم.',
-            'model.regex' => 'اكتب اسم الموديل كما يظهر عند المزوّد، مثل gemini-3.8-flash، بلا مسافات.',
+            'model.regex' => 'اكتب اسم الموديل كما يظهر عند المزوّد، مثل gemini-3.5-flash-lite، بلا مسافات.',
             '*.boolean' => 'قيمة غير صالحة للتفعيل.',
         ];
     }

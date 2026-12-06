@@ -37,7 +37,7 @@ class TriageVisitorRequest implements ShouldQueue
         }
 
         try {
-            $result = RequestTriage::make()->prompt("<request>\n{$visitor->triageText()}\n</request>");
+            $result = RequestTriage::make()->promptWithFallback("<request>\n{$visitor->triageText()}\n</request>");
         } catch (Throwable $exception) {
             Log::warning('Visitor request triage failed', ['visitor_id' => $visitor->id, 'error' => $exception->getMessage()]);
 

@@ -23,7 +23,7 @@ class AiAssistants
     public const PROVIDERS = [
         'gemini' => [
             'label' => 'Google Gemini',
-            'models' => ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+            'models' => ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-4-hydrogen'],
         ],
         'anthropic' => [
             'label' => 'Claude (Anthropic)',
@@ -60,6 +60,18 @@ class AiAssistants
         $saved = trim((string) $this->settings()->ai_model);
 
         return $saved !== '' ? $saved : $this->envModel($this->provider());
+    }
+
+    /**
+     * A lighter model of the same provider, tried once when the chosen one
+     * is overloaded or does not answer in time. Null when there is none, or
+     * when it is the chosen model itself.
+     */
+    public function fallbackModel(): ?string
+    {
+        $fallback = config('ai.providers.'.$this->provider().'.models.text.fallback');
+
+        return filled($fallback) && $fallback !== $this->model() ? (string) $fallback : null;
     }
 
     /**
