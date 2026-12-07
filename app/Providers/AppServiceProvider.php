@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,7 +18,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // routes/ai.php registers only the OAuth routes Claude needs, on the
+        // panel subdomain.
+        Passport::ignoreRoutes();
     }
 
     /**
@@ -25,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // An admin approves Claude's access to the site control MCP server
+        // on a page in the panel's own style. Claude renews its short-lived
+        // token on its own; a month without use asks the admin again.
+        Passport::authorizationView('admin.oauth.authorize');
+        Passport::tokensExpireIn(now()->addHours(8));
+        Passport::refreshTokensExpireIn(now()->addDays(30));
+
         Gate::define('update-post', function (User $user, Article $post) {
             return $user->id === $post->user_id;
         });

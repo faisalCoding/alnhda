@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\McpAdmin;
+use App\Models\User;
+
 return [
 
     /*
@@ -44,6 +48,12 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+        // OAuth tokens that Claude holds after an admin approves it to use
+        // the site control MCP server.
+        'mcp' => [
+            'driver' => 'passport',
+            'provider' => 'mcp_admins',
+        ],
     ],
 
     /*
@@ -66,11 +76,15 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
         'admins' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\Admin::class),
+            'model' => env('AUTH_MODEL', Admin::class),
+        ],
+        'mcp_admins' => [
+            'driver' => 'eloquent',
+            'model' => McpAdmin::class,
         ],
 
         // 'users' => [

@@ -20,6 +20,8 @@ use App\Models\SeoPage;
 use App\Models\Visitor;
 use Laravel\Sanctum\Sanctum;
 
+beforeEach(fn () => usePassportTestKeys());
+
 function mcpInitialize(): array
 {
     return [
