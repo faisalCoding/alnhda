@@ -35,6 +35,10 @@ it('leaves no panel page out of the sidebar', function () {
             && str_starts_with((string) $route->getDomain(), 'panel.')
             && ! str_starts_with($route->uri(), 'api/')
             && ! str_starts_with($route->uri(), 'admin/')
+            // OAuth and MCP endpoints are for Claude, not pages an admin browses.
+            && ! str_starts_with($route->uri(), 'oauth/')
+            && ! str_starts_with($route->uri(), '.well-known/')
+            && ! str_starts_with($route->uri(), 'mcp/')
             && $route->getName() !== null)
         ->map(fn ($route): string => (string) $route->getName())
         ->values();
