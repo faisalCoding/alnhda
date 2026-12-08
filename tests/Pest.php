@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Passport\Passport;
 use Tests\TestCase;
 
 /*
@@ -57,4 +58,25 @@ function something()
 function panelUrl(string $path = ''): string
 {
     return 'http://panel.localhost'.$path;
+}
+
+/**
+ * Passport signs tokens with a key pair that lives outside the repository;
+ * each test run makes its own.
+ */
+function usePassportTestKeys(): void
+{
+    $directory = sys_get_temp_dir().'/alnhda-passport-test-keys';
+
+    if (! is_file($directory.'/oauth-private.key')) {
+        @mkdir($directory, 0700, true);
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $private);
+        file_put_contents($directory.'/oauth-private.key', $private);
+        file_put_contents($directory.'/oauth-public.key', openssl_pkey_get_details($key)['key']);
+        chmod($directory.'/oauth-private.key', 0600);
+        chmod($directory.'/oauth-public.key', 0600);
+    }
+
+    Passport::loadKeysFrom($directory);
 }
