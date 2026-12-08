@@ -30,30 +30,45 @@ test('reads no traffic out of an empty screen', () => {
     const page = trafficPage();
 
     assert.deepEqual(page.timeline, []);
-    assert.equal(page.peak, 1, 'an empty chart still needs a divisor');
+    assert.equal(page.usersPeak, 1, 'an empty chart still needs a divisor');
+    assert.equal(page.requestsPeak, 1);
 });
 
-test('scales the bars against the tallest day', () => {
+test('scales each series against its own tallest day', () => {
     const page = trafficPage();
     page.data = {
         days: [
-            { date: '2026-09-01', users: 50, requests: 100 },
-            { date: '2026-09-02', users: 25, requests: 60 },
+            { date: '2026-09-01', users: 4, requests: 1000 },
+            { date: '2026-09-02', users: 8, requests: 500 },
             { date: '2026-09-03', users: 0, requests: 0 },
         ],
     };
 
-    assert.equal(page.peak, 100);
-    assert.equal(page.barHeight(100), '100%');
-    assert.equal(page.barHeight(50), '50%');
-    assert.equal(page.barHeight(0), '0%');
+    assert.equal(page.usersPeak, 8);
+    assert.equal(page.requestsPeak, 1000);
+    assert.equal(page.barHeight(8, page.usersPeak), '100%');
+    assert.equal(page.barHeight(4, page.usersPeak), '50%');
+    assert.equal(page.barHeight(500, page.requestsPeak), '50%');
+    assert.equal(page.barHeight(0, page.usersPeak), '0%');
+});
+
+test('keeps visitor bars apart when requests dwarf them', () => {
+    const page = trafficPage();
+    page.data = {
+        days: [
+            { users: 3, requests: 900 },
+            { users: 6, requests: 1200 },
+        ],
+    };
+
+    assert.notEqual(page.barHeight(3, page.usersPeak), page.barHeight(6, page.usersPeak));
 });
 
 test('gives a day with almost no traffic a bar you can still see', () => {
     const page = trafficPage();
     page.data = { days: [{ users: 1000, requests: 1000 }, { users: 1, requests: 1 }] };
 
-    assert.equal(page.barHeight(1), '2%');
+    assert.equal(page.barHeight(1, page.usersPeak), '2%');
 });
 
 test('reports growth from nothing as new rather than as an infinity', () => {
