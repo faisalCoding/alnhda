@@ -2,15 +2,21 @@
 
 use App\Mcp\Servers\SiteControlServer;
 use App\Mcp\Tools\CreateSiteRecordTool;
+use App\Mcp\Tools\DeleteSiteRecordTool;
 use App\Mcp\Tools\FindSiteRecordsTool;
 use App\Mcp\Tools\GetSiteRecordTool;
+use App\Mcp\Tools\ListDeletedSiteRecordsTool;
 use App\Mcp\Tools\ListSiteDataTool;
+use App\Mcp\Tools\RestoreSiteRecordTool;
 use App\Mcp\Tools\UpdateSiteRecordTool;
 use App\Models\Account;
 use App\Models\AdvertisingLicence;
+use App\Models\Article;
+use App\Models\ImageProperties;
 use App\Models\Lead;
 use App\Models\Project;
 use App\Models\Properties;
+use App\Models\SiteRecordDeletion;
 use App\Models\Subscription;
 use App\Services\SiteData\SiteDataCatalog;
 
@@ -135,4 +141,64 @@ it('only lists data sets whose models and columns exist', function () {
             expect(array_keys(SiteDataCatalog::columns($key)))->toContain($foreignKey);
         }
     }
+});
+
+it('deletes a unit with its images and licences, and restores all of it', function () {
+    $unit = villaB();
+    $image = ImageProperties::query()->create(['url' => 'units/b.webp', 'order_by' => 1, 'properties_id' => $unit->id]);
+    $licence = AdvertisingLicence::factory()->create(['properties_id' => $unit->id, 'licence_number' => '7201097687']);
+
+    SiteControlServer::tool(DeleteSiteRecordTool::class, ['data' => 'units', 'id' => $unit->id])
+        ->assertOk()
+        ->assertSee(['"records_removed":3', 'فيلا B']);
+
+    expect(Properties::query()->find($unit->id))->toBeNull()
+        ->and(ImageProperties::query()->find($image->id))->toBeNull()
+        ->and($licence->refresh()->properties_id)->toBeNull();
+
+    $deletion = SiteRecordDeletion::query()->sole();
+
+    SiteControlServer::tool(ListDeletedSiteRecordsTool::class)->assertOk()->assertSee('"deletion_id":'.$deletion->id);
+
+    SiteControlServer::tool(RestoreSiteRecordTool::class, ['deletion_id' => $deletion->id])
+        ->assertOk()
+        ->assertSee('"records_restored":3');
+
+    expect(Properties::query()->find($unit->id)?->name)->toBe('فيلا B')
+        ->and(ImageProperties::query()->find($image->id))->not->toBeNull()
+        ->and($licence->refresh()->properties_id)->toBe($unit->id)
+        ->and($deletion->refresh()->restored_at)->not->toBeNull();
+
+    SiteControlServer::tool(RestoreSiteRecordTool::class, ['deletion_id' => $deletion->id])
+        ->assertHasErrors(['already restored']);
+});
+
+it('will not delete a project that still has units', function () {
+    $unit = villaB();
+
+    SiteControlServer::tool(DeleteSiteRecordTool::class, ['data' => 'projects', 'id' => $unit->project_id])
+        ->assertHasErrors(['still has units']);
+
+    expect(Project::query()->find($unit->project_id))->not->toBeNull();
+});
+
+it('deletes articles and leads but never reveals a lead name in the summary', function () {
+    $article = Article::factory()->create(['title' => 'مقال قديم']);
+    $lead = Lead::factory()->create(['name' => 'عميل سري', 'phone' => '0555123456']);
+
+    SiteControlServer::tool(DeleteSiteRecordTool::class, ['data' => 'articles', 'id' => $article->id])
+        ->assertOk()
+        ->assertSee('مقال قديم');
+
+    SiteControlServer::tool(DeleteSiteRecordTool::class, ['data' => 'leads', 'id' => $lead->id])
+        ->assertOk()
+        ->assertDontSee(['عميل سري', '0555123456']);
+
+    expect(Article::query()->find($article->id))->toBeNull()
+        ->and(Lead::query()->find($lead->id))->toBeNull();
+});
+
+it('keeps imported market statistics undeletable', function () {
+    SiteControlServer::tool(DeleteSiteRecordTool::class, ['data' => 'market_quarters', 'id' => 1])
+        ->assertHasErrors(['cannot be deleted']);
 });

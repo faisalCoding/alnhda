@@ -34,6 +34,7 @@ class ListSiteDataTool extends Tool
                     SiteDataCatalog::readableColumns($key),
                 ),
                 'editable' => SiteDataCatalog::editableFields($key),
+                'deletable' => SiteDataCatalog::isDeletable($key),
                 'belongs_to' => $definition['parents'] ?? (object) [],
                 'searchable' => $definition['search'] ?? [],
             ];
