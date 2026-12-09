@@ -7,10 +7,12 @@ use App\Models\AccountCategory;
 use App\Models\AccountTask;
 use App\Models\AdvertisingLicence;
 use App\Models\AppSettings;
+use App\Models\Article;
 use App\Models\Backlink;
 use App\Models\CollectionPage;
 use App\Models\CollectionPageItem;
 use App\Models\Employee;
+use App\Models\FaqEntry;
 use App\Models\ImageProject;
 use App\Models\ImageProperties;
 use App\Models\Lead;
@@ -50,6 +52,8 @@ use InvalidArgumentException;
  *     about: string,
  *     hidden?: list<string>,
  *     readOnly?: bool,
+ *     deletable?: bool,
+ *     protectedChildren?: list<string>,
  *     search?: list<string>,
  *     parents?: array<string, string>,
  * }
@@ -72,6 +76,7 @@ final class SiteDataCatalog
                 'label' => 'المشاريع',
                 'about' => 'Real estate projects shown on the site; each has units.',
                 'search' => ['name', 'description', 'location', 'status', 'project_type'],
+                'protectedChildren' => ['units'],
             ],
             'units' => [
                 'model' => Properties::class,
@@ -92,6 +97,7 @@ final class SiteDataCatalog
                 'label' => 'صور المشاريع',
                 'about' => 'Image paths of each project. Upload images from the panel.',
                 'readOnly' => true,
+                'deletable' => true,
                 'parents' => ['project_id' => 'projects'],
             ],
             'unit_images' => [
@@ -99,6 +105,7 @@ final class SiteDataCatalog
                 'label' => 'صور الوحدات',
                 'about' => 'Image paths of each unit. Upload images from the panel.',
                 'readOnly' => true,
+                'deletable' => true,
                 'parents' => ['properties_id' => 'units'],
             ],
             'collection_pages' => [
@@ -112,6 +119,7 @@ final class SiteDataCatalog
                 'label' => 'عناصر صفحات التجميع',
                 'about' => 'What each collection page lists (item_type is the model class, item_id its id).',
                 'readOnly' => true,
+                'deletable' => true,
                 'parents' => ['collection_page_id' => 'collection_pages'],
             ],
             'seo_meta' => [
@@ -162,6 +170,7 @@ final class SiteDataCatalog
                 'about' => 'Sales leads. Names and phone numbers are withheld; only what they asked about, the date and the classification.',
                 'hidden' => ['name', 'phone'],
                 'readOnly' => true,
+                'deletable' => true,
                 'search' => ['property', 'classification'],
             ],
             'employees' => [
@@ -223,6 +232,7 @@ final class SiteDataCatalog
                 'about' => 'Social and service accounts. Passwords are never shown.',
                 'hidden' => ['password'],
                 'readOnly' => true,
+                'deletable' => true,
                 'search' => ['name', 'url'],
             ],
             'account_categories' => [
@@ -230,6 +240,7 @@ final class SiteDataCatalog
                 'label' => 'تصنيفات الحسابات',
                 'about' => 'Groups of accounts.',
                 'readOnly' => true,
+                'deletable' => true,
             ],
             'account_tasks' => [
                 'model' => AccountTask::class,
@@ -244,8 +255,25 @@ final class SiteDataCatalog
                 'about' => 'Paid subscriptions with amounts and expiry dates. Payment details are never shown.',
                 'hidden' => ['payment_account'],
                 'readOnly' => true,
+                'deletable' => true,
                 'search' => ['name', 'note'],
                 'parents' => ['account_id' => 'accounts'],
+            ],
+            'articles' => [
+                'model' => Article::class,
+                'label' => 'المقالات',
+                'about' => 'Blog articles. Read and write them with the article tools; listed here so they can be deleted.',
+                'readOnly' => true,
+                'deletable' => true,
+                'search' => ['title'],
+            ],
+            'faq_entries' => [
+                'model' => FaqEntry::class,
+                'label' => 'الأسئلة الشائعة',
+                'about' => 'FAQ answers. Write them with the FAQ tools; listed here so they can be deleted.',
+                'readOnly' => true,
+                'deletable' => true,
+                'search' => ['question', 'answer'],
             ],
             'useful_links' => [
                 'model' => UsefulLink::class,
@@ -321,6 +349,13 @@ final class SiteDataCatalog
             self::model($key)->getFillable(),
             self::readableColumns($key),
         ));
+    }
+
+    public static function isDeletable(string $key): bool
+    {
+        $definition = self::definition($key);
+
+        return $definition['deletable'] ?? ! ($definition['readOnly'] ?? false);
     }
 
     /**
