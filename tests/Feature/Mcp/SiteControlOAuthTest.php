@@ -146,3 +146,27 @@ it('still accepts the agent app token', function () {
 
     $this->postJson(panelUrl('/mcp/site-control'), mcpInitializeRequest())->assertSuccessful();
 });
+
+it('accepts a real agent app token, not only a faked one', function () {
+    $admin = Admin::factory()->create();
+
+    $token = $admin->createToken('agent-check', [SiteControlServer::TOKEN_ABILITY])->plainTextToken;
+
+    $this->withToken($token)
+        ->postJson(panelUrl('/mcp/site-control'), mcpInitializeRequest())
+        ->assertSuccessful();
+});
+
+it('refuses an admin token issued without the site control ability', function () {
+    $token = Admin::factory()->create()->createToken('other', ['something-else'])->plainTextToken;
+
+    $this->withToken($token)
+        ->postJson(panelUrl('/mcp/site-control'), mcpInitializeRequest())
+        ->assertForbidden();
+});
+
+it('refuses a made up bearer token', function () {
+    $this->withToken('7|not-a-real-token')
+        ->postJson(panelUrl('/mcp/site-control'), mcpInitializeRequest())
+        ->assertUnauthorized();
+});
