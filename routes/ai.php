@@ -51,6 +51,6 @@ Route::domain('panel.'.config('app.domain'))->group(function () {
     });
 
     Mcp::web('mcp/site-control', SiteControlServer::class)
-        ->middleware(['auth:mcp,sanctum', EnsureSiteControlAccess::class, 'throttle:60,1'])
+        ->middleware(['auth:sanctum,mcp', EnsureSiteControlAccess::class, 'throttle:60,1'])
         ->name('mcp.site-control');
 });
