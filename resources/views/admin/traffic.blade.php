@@ -119,18 +119,33 @@
                 <section class="{{ $card }}">
                     <h2 class="mb-1 font-extrabold">الزوار يومًا بيوم</h2>
                     <p class="mb-6 text-xs text-zinc-500 dark:text-zinc-400">
-                        العمود الأخضر زوار جوجل، والرمادي خلفه إجمالي طلبات الخادم بما فيها الزواحف.
+                        الأخضر زوار جوجل، والرمادي تحته طلبات الخادم بما فيها الزواحف. لكل منهما مقياسه، فأعلى عمود في كل صف هو أعلى يوم فيه.
                     </p>
 
-                    <div class="flex h-48 items-end gap-1" dir="ltr">
-                        <template x-for="day in timeline" :key="day.date">
+                    <p class="mb-2 text-xs font-bold text-primary-600 dark:text-primary-300"
+                        x-text="`زوار جوجل — أعلى يوم ${number(usersPeak)}`"></p>
+                    <div class="flex h-40 items-end gap-1" dir="ltr">
+                        <template x-for="day in timeline" :key="`users-${day.date}`">
                             <div class="group relative flex h-full flex-1 items-end justify-center">
-                                <div class="w-full rounded-t bg-zinc-200 dark:bg-zinc-700" :style="`height: ${barHeight(day.requests)}`"></div>
-                                <div class="absolute bottom-0 w-full rounded-t bg-primary-500" :style="`height: ${barHeight(day.users)}`"></div>
+                                <div class="w-full rounded-t bg-primary-500" :style="`height: ${barHeight(day.users, usersPeak)}`"></div>
 
-                                <div class="pointer-events-none absolute bottom-full mb-2 hidden whitespace-nowrap rounded-lg bg-zinc-900 px-2 py-1 text-[11px] text-white group-hover:block"
+                                <div class="pointer-events-none absolute bottom-full z-10 mb-2 hidden whitespace-nowrap rounded-lg bg-zinc-900 px-2 py-1 text-[11px] text-white group-hover:block"
                                     dir="rtl"
-                                    x-text="`${shortDate(day.date)} — ${number(day.users)} زائر · ${number(day.requests)} طلب`"></div>
+                                    x-text="`${shortDate(day.date)} — ${number(day.users)} زائر · ${number(day.sessions)} جلسة · ${number(day.views)} مشاهدة`"></div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <p class="mb-2 mt-5 text-xs font-bold text-zinc-500 dark:text-zinc-400"
+                        x-text="`طلبات الخادم — أعلى يوم ${number(requestsPeak)}`"></p>
+                    <div class="flex h-20 items-end gap-1" dir="ltr">
+                        <template x-for="day in timeline" :key="`requests-${day.date}`">
+                            <div class="group relative flex h-full flex-1 items-end justify-center">
+                                <div class="w-full rounded-t bg-zinc-300 dark:bg-zinc-700" :style="`height: ${barHeight(day.requests, requestsPeak)}`"></div>
+
+                                <div class="pointer-events-none absolute bottom-full z-10 mb-2 hidden whitespace-nowrap rounded-lg bg-zinc-900 px-2 py-1 text-[11px] text-white group-hover:block"
+                                    dir="rtl"
+                                    x-text="`${shortDate(day.date)} — ${number(day.requests)} طلب · ${number(day.bot_requests)} زواحف`"></div>
                             </div>
                         </template>
                     </div>

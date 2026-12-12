@@ -113,13 +113,26 @@ export default function trafficPage() {
             return this.data?.days ?? [];
         },
 
-        /** The tallest bar in the chart, used to scale the rest. */
-        get peak() {
-            return Math.max(1, ...this.timeline.map((day) => day.users), ...this.timeline.map((day) => day.requests));
+        /**
+         * The tallest day for one series. Visitors and server requests are
+         * scaled apart: requests run in the thousands while visitors are a
+         * handful a day, so on a shared scale every visitor bar collapses to
+         * the same sliver whatever its value.
+         */
+        peakOf(series) {
+            return Math.max(1, ...this.timeline.map((day) => day[series] ?? 0));
         },
 
-        barHeight(value) {
-            return `${Math.max(value ? 2 : 0, Math.round((value / this.peak) * 100))}%`;
+        get usersPeak() {
+            return this.peakOf('users');
+        },
+
+        get requestsPeak() {
+            return this.peakOf('requests');
+        },
+
+        barHeight(value, peak) {
+            return `${Math.max(value ? 2 : 0, Math.round((value / peak) * 100))}%`;
         },
 
         shortDate(iso) {
